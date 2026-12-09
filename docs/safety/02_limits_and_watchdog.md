@@ -8,6 +8,29 @@ characterisation notes.
 
 ---
 
+## 0. Unified Velocity Limits Table
+
+This table shows all velocity limits across the four control layers, from register to firmware.
+**Linear velocity (vx) is the governing limit**: 0.20 m/s is enforced by all layers simultaneously,
+preventing any single layer failure from exceeding the safety ceiling.
+
+| **Component** | **Limit (vx)** | **Limit (vθ)** | **Mechanism** | **Enforces** |
+|---|---|---|---|---|
+| **Nav2 DWB Controller** | 0.20 m/s | 0.5 rad/s | `max_vel_x`, `max_vel_theta` | Trajectory planning |
+| **Velocity Smoother** | 0.20 m/s | 0.5 rad/s | `max_velocity: [0.20, 0.0, 0.5]` | Command clamp (OPEN_LOOP) |
+| **Collision Monitor** | n/a | n/a | Scales input, never exceeds smoother output | Reactive obstacle avoidance |
+| **Firmware Watchdog** | ~200 ms timeout | ~200 ms timeout | Motor driver safety (independent) | Backstop if ROS 2 fails |
+| **Register Ceiling** | **0.5 m/s** | **0.5 rad/s** | Hardware rating limit | Physical design bound |
+
+**Key points:**
+- **Linear velocity 0.20 m/s** (vx): all three software layers enforce this identically
+- **Angular velocity 0.5 rad/s** (vθ): controller and smoother both limit to this
+- **Collision monitor**: scales *down* from the smoother output, never scales *up* (reactive-only)
+- **Firmware watchdog**: ~200 ms independent backstop for ROS 2 stack failure
+- **Register ceiling 0.5 m/s** is the hardware rating; 0.20 m/s is the configured operating limit
+
+---
+
 ## 1. Velocity smoother — the command clamp
 
 ```yaml
