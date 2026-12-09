@@ -122,12 +122,6 @@ def test_graceful_allow_backward_true_is_a_reverse_path():
     assert reverse_paths(graceful(allow_backward=True, initial_rotation=True), {}) != []
     assert reverse_paths(graceful(allow_backward=False, initial_rotation=True), {}) == []
     assert reverse_paths(graceful(allow_backward=True, initial_rotation=False), {}) != []
-    params, _trees = shipped()
-    station = params['controller_server']['ros__parameters'].get('StationApproach')
-    if station is not None:
-        assert station['allow_backward'] is False, 'StationApproach is forward only (D-19)'
-        assert station['initial_rotation'] is True
-
 
 def test_rpp_allow_reversing_true_is_a_reverse_path():
     def rpp(**values):
@@ -144,6 +138,9 @@ def test_rpp_allow_reversing_true_is_a_reverse_path():
     # check that proves its D-19 forward-only guarantee (Kunal's review of #182).
     assert retreat is not None, 'StationRetreat is missing from controller_server'
     assert retreat['allow_reversing'] is False, 'StationRetreat is forward only (D-19)'
+    approach = params['controller_server']['ros__parameters']['StationApproach']
+    assert approach['allow_reversing'] is False, 'StationApproach is forward only (D-19)'
+    assert approach['use_rotate_to_heading'] is True
     assert retreat['use_rotate_to_heading'] is True
 
 

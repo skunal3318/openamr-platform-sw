@@ -13,6 +13,13 @@ This project follows a simple changelog structure:
 
 ## Unreleased
 
+### Changed — Nav2: station approach on Regulated Pure Pursuit (9 Dec 2026, Proposed, #201)
+
+- `StationApproach` uses `nav2_regulated_pure_pursuit_controller` with `stateful: false` instead of the graceful
+  controller, whose path-length goal latch can leave the base rotating outside the 0.025 m station tolerance until
+  the progress checker aborts. Same fix as `StationRetreat`. Speeds unchanged (0.10 m/s, 0.5 rad/s). Not adopted:
+  simulation trial counts decide.
+
 ### Fixed — Nav2: operator cancel no longer reports ABORTED (4 Dec 2026, #189)
 
 - `navigate_to_pose_goal_proxy_node.py` and `navigate_through_poses_goal_proxy_node.py` reported the public goal as

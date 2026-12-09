@@ -145,29 +145,34 @@ controller_server:
       xy_goal_tolerance: 0.025
       yaw_goal_tolerance: 0.05
     StationApproach:
-      # The control law of the docking approach (nav2_graceful_controller), on a short NavFn path that ends at the goal.
-      # Speeds stay within the commissioning limits below (max_vel_x 0.20, max_vel_theta 0.5).
-      plugin: "nav2_graceful_controller::GracefulController"
+      # PROPOSED (9 Dec 2026, #201): Regulated Pure Pursuit instead of the graceful controller. The graceful
+      # controller latches "goal reached" on path length and then only rotates; when that happens outside
+      # station_goal_checker's 0.025 m the progress checker aborts the goal (#192, #201, #207). This is the
+      # StationRetreat fix (RPP, stateful false) applied to the approach. Values are the old StationApproach
+      # ones where a parameter corresponds, StationRetreat's otherwise. Simulation trials decide; not adopted.
+      plugin: "nav2_regulated_pure_pursuit_controller::RegulatedPurePursuitController"
+      desired_linear_vel: 0.10                    # was v_linear_max
+      lookahead_dist: 0.20                        # StationRetreat
+      min_lookahead_dist: 0.10                    # was min_lookahead
+      max_lookahead_dist: 0.40                    # was max_lookahead
+      use_velocity_scaled_lookahead_dist: false
+      approach_velocity_scaling_dist: 0.25        # was slowdown_radius
+      min_approach_linear_velocity: 0.03          # was v_linear_min
+      use_regulated_linear_velocity_scaling: false
+      use_cost_regulated_linear_velocity_scaling: false
+      # Forward only (D-19, no reverse path).
+      allow_reversing: false
+      use_rotate_to_heading: true
+      rotate_to_heading_min_angle: 0.25           # was initial_rotation_tolerance
+      # 0.5, not StationRetreat's 0.25: a half turn at 0.25 rad/s takes 12.6 s, longer than the 12 s
+      # movement_time_allowance. 0.5 was v_angular_max and is the commissioning limit.
+      rotate_to_heading_angular_vel: 0.5
+      max_angular_accel: 3.0                      # FollowPath
+      use_collision_detection: true
+      max_allowed_time_to_collision_up_to_carrot: 1.0
       transform_tolerance: 0.6
-      min_lookahead: 0.10
-      max_lookahead: 0.40
-      k_phi: 2.0
-      k_delta: 1.0
-      beta: 0.4
-      lambda: 2.0
-      v_linear_min: 0.03
-      v_linear_max: 0.10
-      v_angular_max: 0.5
-      v_angular_min_in_place: 0.25
-      slowdown_radius: 0.25
-      initial_rotation: true
-      initial_rotation_tolerance: 0.25
-      prefer_final_rotation: true
-      rotation_scaling_factor: 0.5
-      # Forward only (D-19, no reverse path). Stated false: with initial_rotation true the controller would turn
-      # true to false itself (nav2_graceful_controller parameter_handler.cpp, jazzy), but the file says what runs.
-      allow_backward: false
-      in_place_collision_resolution: 0.1
+      # Re-test xy every cycle instead of latching (see StationRetreat below for the source lines).
+      stateful: false
     StationRetreat:
       # PROPOSED (22 Nov 2026, openamr-upperbody-sw #117), awaiting Kunal (Nav2 owner) and the software lead. Used only
       # by behavior_trees/navigate_to_station_retreat.xml (the Baseline 1 forward retreat). StationApproach latches

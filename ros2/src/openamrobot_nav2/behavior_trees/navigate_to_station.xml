@@ -11,7 +11,7 @@
      general goal checker. It ends when the robot is within the global tolerance (0.35 m, 0.35 rad).
   2. StationApproach: one fresh plan from where the robot stopped to the goal with StationPlanner (NavFn, whose last
      pose is the goal pose itself; Smac2D with downsampling ends on a 0.10 m cell centre), then FollowPath with the
-     StationApproach controller (nav2_graceful_controller) and station_goal_checker. Retried twice after a 1 s wait.
+     StationApproach controller (nav2_regulated_pure_pursuit_controller, Proposed, #201) and station_goal_checker. Retried twice after a 1 s wait.
 
   Every command still leaves controller_server on cmd_vel_nav and passes the velocity smoother and the collision
   monitor. No other node publishes a velocity. The tolerances and their derivation are in nav2_params.yaml.

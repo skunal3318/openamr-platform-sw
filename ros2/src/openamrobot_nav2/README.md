@@ -303,7 +303,7 @@ For a goal where the arms must reach something (a manipulation station), send `N
 `behavior_tree` set to `$(find-pkg-share openamrobot_nav2)/behavior_trees/navigate_to_station.xml`. The tree runs the
 default navigation with the global tolerances (0.35 m, 0.35 rad), then plans once more with `StationPlanner` (NavFn,
 the path ends at the goal pose) and follows that path with the `StationApproach` controller
-(`nav2_graceful_controller`) until `station_goal_checker` (0.025 m, 0.05 rad) accepts. The commands go through the same
+(`nav2_regulated_pure_pursuit_controller`, `stateful: false`; Proposed, #201) until `station_goal_checker` (0.025 m, 0.05 rad) accepts. The commands go through the same
 velocity smoother and collision monitor as every other goal. Goals without `behavior_tree` are unchanged; the default
 trees only name `general_goal_checker`, which is required once two goal checkers exist.
 
@@ -316,4 +316,4 @@ The tolerances come from the arm reach of the Build 1 work-shelf grasp (openamr-
 `StationRetreat` controller (`nav2_regulated_pure_pursuit_controller`, `allow_reversing: false`,
 `use_rotate_to_heading: true`) with `station_goal_checker`. It is meant for the Baseline 1 forward retreat, where the
 graceful controller's path-length goal latch can stop the robot outside the 0.025 m checker. The shelf approach keeps
-`navigate_to_station.xml` and `StationApproach`.
+`navigate_to_station.xml` and `StationApproach`, which uses the same controller type since #201 (Proposed).

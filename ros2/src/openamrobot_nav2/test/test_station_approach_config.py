@@ -96,7 +96,8 @@ def test_the_station_tree_navigates_first_then_approaches_with_its_own_planner_c
 def test_the_station_plugins_exist_and_are_the_intended_ones():
     c = controller()
     assert 'StationApproach' in c['controller_plugins']
-    assert c['StationApproach']['plugin'] == 'nav2_graceful_controller::GracefulController'
+    assert c['StationApproach']['plugin'] == \
+        'nav2_regulated_pure_pursuit_controller::RegulatedPurePursuitController'
     planner = params()['planner_server']['ros__parameters']
     assert 'StationPlanner' in planner['planner_plugins']
     assert planner['StationPlanner']['plugin'] == 'nav2_navfn_planner::NavfnPlanner'
@@ -112,9 +113,23 @@ def test_the_station_tolerances_stay_inside_the_reach_budget():
 
 def test_the_station_controller_stays_inside_the_commissioning_limits():
     approach = controller()['StationApproach']
-    assert 0.0 < approach['v_linear_min'] < approach['v_linear_max'] <= COMMISSIONING_V
-    assert approach['v_angular_max'] <= COMMISSIONING_W
-    assert approach['v_angular_min_in_place'] <= approach['v_angular_max']
+    assert 0.0 < approach['min_approach_linear_velocity'] < approach['desired_linear_vel'] <= COMMISSIONING_V
+    assert 0.0 < approach['rotate_to_heading_angular_vel'] <= COMMISSIONING_W
+
+
+def test_the_station_approach_does_not_latch_goal_reached():
+    """#201: a latched "xy reached" leaves the base rotating outside the station tolerance until the progress checker
+    aborts. RPP with stateful false re-tests xy every cycle (the StationRetreat fix)."""
+    approach = controller()['StationApproach']
+    assert approach['stateful'] is False
+    assert approach['use_rotate_to_heading'] is True
+
+
+def test_a_half_turn_fits_inside_the_progress_allowance():
+    """The progress checker does not count rotation, so the slowest in-place half turn must finish in time."""
+    c = controller()
+    half_turn_s = 3.141593 / c['StationApproach']['rotate_to_heading_angular_vel']
+    assert half_turn_s < c['progress_checker']['movement_time_allowance']
 
 
 def test_amcl_updates_within_the_station_approach():
