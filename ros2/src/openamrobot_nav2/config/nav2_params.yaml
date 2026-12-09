@@ -164,9 +164,12 @@ controller_server:
       allow_reversing: false
       use_rotate_to_heading: true
       rotate_to_heading_min_angle: 0.25           # was initial_rotation_tolerance
-      # 0.5, not StationRetreat's 0.25: a half turn at 0.25 rad/s takes 12.6 s, longer than the 12 s
-      # movement_time_allowance. 0.5 was v_angular_max and is the commissioning limit.
-      rotate_to_heading_angular_vel: 0.5
+      # 0.25 as StationRetreat. 0.5 was tried first (9 Dec, fork run 48322151748, 15 trials): the base rotates at
+      # full speed until the checker accepts, then coasts past; mean final yaw error 0.092 rad against 0.031 on
+      # main. Known residual, same as StationRetreat: a half turn takes 12.6 s, longer than the 12 s
+      # movement_time_allowance. The coarse stage ends within 0.35 rad of the goal heading, so a half turn here
+      # means the base overshot the goal.
+      rotate_to_heading_angular_vel: 0.25
       max_angular_accel: 3.0                      # FollowPath
       use_collision_detection: true
       max_allowed_time_to_collision_up_to_carrot: 1.0

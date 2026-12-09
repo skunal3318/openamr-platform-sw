@@ -17,7 +17,7 @@ This project follows a simple changelog structure:
 
 - `StationApproach` uses `nav2_regulated_pure_pursuit_controller` with `stateful: false` instead of the graceful
   controller, whose path-length goal latch can leave the base rotating outside the 0.025 m station tolerance until
-  the progress checker aborts. Same fix as `StationRetreat`. Speeds unchanged (0.10 m/s, 0.5 rad/s). Not adopted:
+  the progress checker aborts. Same fix as `StationRetreat`. Linear speed unchanged (0.10 m/s); in-place rotation 0.25 rad/s, as `StationRetreat`. Not adopted:
   simulation trial counts decide.
 
 ### Fixed — Nav2: operator cancel no longer reports ABORTED (4 Dec 2026, #189)
