@@ -274,7 +274,7 @@ controller_server:
       PathAlign.forward_point_distance: 0.30   # 0.1->0.30: look further ahead -> smoother, less twitchy
       GoalAlign.scale: 12.0    # 24->12: same, near the goal
       GoalAlign.forward_point_distance: 0.30
-      PathDist.scale: 32.0
+      PathDist.scale: 64.0
       GoalDist.scale: 24.0
       RotateToGoal.scale: 32.0
       RotateToGoal.slowing_factor: 5.0
