@@ -270,7 +270,7 @@ controller_server:
       BaseObstacle.scale: 5.0
       # BaseObstacle.inflate_cost removed: not a Jazzy BaseObstacleCritic parameter (inert) — Raj review PR4
       ObstacleFootprint.scale: 10.0
-      PathAlign.scale: 16.0    # 32->16: less aggressive heading-to-path pull (heavy robot was snaking)
+      PathAlign.scale: 32.0    # 32->16: less aggressive heading-to-path pull (heavy robot was snaking)
       PathAlign.forward_point_distance: 0.30   # 0.1->0.30: look further ahead -> smoother, less twitchy
       GoalAlign.scale: 12.0    # 24->12: same, near the goal
       GoalAlign.forward_point_distance: 0.30
