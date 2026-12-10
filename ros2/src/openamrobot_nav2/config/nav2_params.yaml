@@ -407,7 +407,7 @@ planner_server:
       max_on_approach_iterations: 1000
       # Cap planning time hard so a hard plan cannot stall the robot for 2 s.
       max_planning_time: 1.0
-      cost_travel_multiplier: 2.0
+      cost_travel_multiplier: 4.0
       use_final_approach_orientation: false
       smoother:
         max_iterations: 1000
