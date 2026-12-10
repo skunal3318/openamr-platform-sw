@@ -412,7 +412,7 @@ planner_server:
       smoother:
         max_iterations: 1000
         w_smooth: 0.3
-        w_data: 0.2
+        w_data: 0.5
         tolerance: 1.0e-10
         do_refinement: true
         refinement_num: 2
